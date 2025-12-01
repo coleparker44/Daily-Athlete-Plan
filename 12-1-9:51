@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Tungsten Standard</title>
+  <style>
+    :root{
+      --bg0:#05060b;--bg1:#070b16;--bg2:#0d1326;
+      --card:#0f172a;--ink:#e6edf7;--muted:#9ca3c7;--edge:rgba(255,255,255,.08);
+      --c1:#21d3ff;--c2:#9b7cff;--c3:#22c55e;--c4:#fbbf24;--c5:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font:500 15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 5% -10%,rgba(33,211,255,.18),transparent),
+        radial-gradient(900px 700px at 120% 10%,rgba(155,124,255,.18),transparent),
+        linear-gradient(180deg,var(--bg1),var(--bg0));
+    }
+    .wrap{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+    h1{margin:0;font-size:34px;letter-spacing:.03em;
+      background:linear-gradient(90deg,var(--c1),var(--c2));
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+    h2{margin:0 0 4px;font-size:18px}
+    .sub{color:var(--muted);font-size:13px}
+    .row{display:flex;gap:10px;align-items:center}
+    .right{justify-content:flex-end}
+    .grid{display:grid;gap:14px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:980px){.g2,.g3,.g4{grid-template-columns:1fr}}
+    .card{
+      background:radial-gradient(circle at 0 0,rgba(148,163,255,.14),transparent 55%),
+                 linear-gradient(180deg,rgba(15,23,42,.9),rgba(15,23,42,.96));
+      border:1px solid var(--edge);
+      border-radius:18px;
+      padding:14px 14px 16px;
+      box-shadow:0 18px 45px rgba(0,0,0,.55);
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 10px;border-radius:999px;
+      border:1px solid var(--edge);background:#020617;
+      color:#cbd5f5;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+    }
+    input,select,textarea{
+      width:100%;border-radius:10px;border:1px solid var(--edge);
+      background:#020617;color:var(--ink);padding:9px 11px;
+      font:inherit;
+    }
+    textarea{min-height:120px;resize:vertical}
+    label{display:block;margin-bottom:3px;font-size:12px;color:var(--muted)}
+    .hr{height:1px;margin:10px 0;
+      background:linear-gradient(90deg,transparent,rgba(148,163,255,.5),transparent);}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+    .tab{
+      padding:8px 14px;border-radius:999px;border:1px solid var(--edge);
+      background:rgba(15,23,42,.9);color:var(--muted);font-size:13px;cursor:pointer;
+    }
+    .tab.active{
+      color:#e5e7ff;border-color:rgba(255,255,255,.3);
+      background:linear-gradient(135deg,rgba(33,211,255,.16),rgba(155,124,255,.22));
+    }
+    .panel.hide{display:none}
+    .kpi{
+      display:flex;flex-direction:column;gap:3px;
+      padding:9px 10px;border-radius:12px;
+      background:rgba(15,23,42,.9);border:1px solid var(--edge);
+    }
+    .kpi span:first-child{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .kpi b{font-size:18px}
+    .list{margin:0;padding-left:18px}
+    .list li{margin:5px 0}
+    .badge{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:3px 9px;border-radius:999px;
+      background:rgba(34,197,94,.12);color:#bbf7d0;font-size:12px;
+    }
+    .mono{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+    .version{
+      border-radius:9px;border:1px dashed rgba(34,197,94,.5);
+      padding:4px 8px;font-size:11px;color:#a7f3d0;
+    }
+    /* VO2 gauge */
+    .ring{width:170px;height:170px;margin:2px auto 0;display:flex;align-items:center;justify-content:center}
+    .ring svg{filter:drop-shadow(0 0 18px rgba(33,211,255,.35))}
+    /* question cards small */
+    .qcard{border-radius:14px;border:1px solid var(--edge);background:rgba(15,23,42,.95);padding:8px 9px}
+    .qcard .qlabel{font-size:11px;color:var(--muted);margin-bottom:5px}
+    .qrow{display:flex;align-items:center;gap:6px}
+    .qrow input[type=range]{flex:1}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="row" style="justify-content:space-between;align-items:flex-end">
+      <div>
+        <h1>THE TUNGSTEN STANDARD</h1>
+        <div class="sub">Integrated standard for heart, lungs, body, mind, relationships, and faith.</div>
+      </div>
+      <div class="row">
+        <span class="pill">LOCAL ONLY</span>
+        <span class="pill">NO LOGIN</span>
+        <span class="version">Build: TS-CORE-1.0</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="vo2">VO₂ & Cardio</button>
+      <button class="tab" data-tab="checkin">21-Question Check-In</button>
+      <button class="tab" data-tab="nutrition">Nutrition</button>
+      <button class="tab" data-tab="recovery">Recovery</button>
+      <button class="tab" data-tab="faith">Faith</button>
+      <button class="tab" data-tab="profile">Profile</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="panel">
+      <div class="grid g3">
+        <div class="card">
+          <h2>Today’s Snapshot</h2>
+          <div class="hr"></div>
+          <div class="grid g3">
+            <div class="kpi">
+              <span>Physical Momentum</span>
+              <b id="k-phy">—</b>
+            </div>
+            <div class="kpi">
+              <span>Mental Momentum</span>
+              <b id="k-men">—</b>
+            </div>
+            <div class="kpi">
+              <span>Relational Momentum</span>
+              <b id="k-rel">—</b>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="grid g3">
+            <div class="kpi">
+              <span>Calories</span>
+              <b id="kcal">—</b>
+              <span class="sub" id="mode">mode</span>
+            </div>
+            <div class="kpi">
+              <span>Water</span>
+              <b id="water">—</b>
+              <span class="sub">L / day</span>
+            </div>
+            <div class="kpi">
+              <span>Sleep Target</span>
+              <b id="sleepH">—</b>
+              <span class="sub">hours</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Micro-Goals</h2>
+          <div class="hr"></div>
+          <ul id="micro" class="list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Macros</h2>
+          <div class="hr"></div>
+          <div class="grid g3">
+            <div class="kpi">
+              <span>Protein</span>
+              <b id="k-pro">—</b>
+              <span class="sub">g</span>
+            </div>
+            <div class="kpi">
+              <span>Carbs</span>
+              <b id="k-carb">—</b>
+              <span class="sub">g</span>
+            </div>
+            <div class="kpi">
+              <span>Fat</span>
+              <b id="k-fat">—</b>
+              <span class="sub">g</span>
+            </div>
+          </div>
+          <div class="sub" id="female-bias" style="margin-top:6px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VO2 -->
+    <section id="vo2" class="panel hide">
+      <div class="grid g3">
+        <div class="card">
+          <h2>VO₂ Gauge</h2>
+          <div class="hr"></div>
+          <div class="ring" id="vo2-gauge"></div>
+          <div class="grid g2" style="margin-top:8px">
+            <div>
+              <label>Resting HR (bpm)</label>
+              <input id="hr-rest" type="number" min="35" max="120" value="60">
+            </div>
+            <div>
+              <label>HRmax (override, optional)</label>
+              <input id="hr-max-override" type="number" min="100" max="230" placeholder="auto 208−0.7×age">
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>Cooper 12-min distance (m)</label>
+            <input id="cooper-m" type="number" min="0" max="6000" placeholder="Optional, e.g. 2600">
+          </div>
+          <div class="grid g2" style="margin-top:10px">
+            <div class="kpi">
+              <span>Uth VO₂</span>
+              <b id="vo2-uth">—</b>
+              <span class="sub">ml·kg⁻¹·min⁻¹</span>
+            </div>
+            <div class="kpi">
+              <span>Cooper VO₂</span>
+              <b id="vo2-cooper">—</b>
+              <span class="sub">ml·kg⁻¹·min⁻¹</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Cardio Prescription</h2>
+          <div class="hr"></div>
+          <div class="grid g2">
+            <div class="kpi">
+              <span>Tier</span>
+              <b id="cardio-tier">—</b>
+            </div>
+            <div class="kpi">
+              <span>Zone 2</span>
+              <b id="cardio-z2">—</b>
+              <span class="sub">minutes today</span>
+            </div>
+          </div>
+          <div class="kpi" style="margin-top:10px">
+            <span>Intervals</span>
+            <b id="cardio-int">—</b>
+            <span class="sub">x (1′ hard / 1′ easy)</span>
+          </div>
+          <div class="hr"></div>
+          <h3 class="sub" style="margin:0 0 4px">HR Zones (Karvonen)</h3>
+          <ul id="zones" class="list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>VO₂ Trend (local)</h2>
+          <div class="hr"></div>
+          <canvas id="trend" height="170" style="width:100%"></canvas>
+          <div class="sub" style="margin-top:4px;font-size:11px">
+            Saves one VO₂ estimate per day in your browser only.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECK-IN -->
+    <section id="checkin" class="panel hide">
+      <div class="grid g3">
+        <div class="card">
+          <h2>21-Question Check-In</h2>
+          <div class="hr"></div>
+          <div id="q-container" class="grid g2"></div>
+        </div>
+        <div class="card">
+          <h2>Scores</h2>
+          <div class="hr"></div>
+          <div class="kpi">
+            <span>Total Score</span>
+            <b id="total-score">—</b>
+            <span class="sub">21–105 (higher is better)</span>
+          </div>
+          <div class="grid g3" style="margin-top:8px">
+            <div class="kpi"><span>Physical</span><b id="c-phy">—</b></div>
+            <div class="kpi"><span>Mental</span><b id="c-men">—</b></div>
+            <div class="kpi"><span>Relational</span><b id="c-rel">—</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Interpretation</h2>
+          <div class="hr"></div>
+          <ul id="interpret" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUTRITION -->
+    <section id="nutrition" class="panel hide">
+      <div class="grid g3">
+        <div class="card">
+          <h2>Macro Targets</h2>
+          <div class="hr"></div>
+          <div class="grid g3">
+            <div class="kpi"><span>Protein</span><b id="n-pro">—</b><span class="sub">g</span></div>
+            <div class="kpi"><span>Carbs</span><b id="n-carb">—</b><span class="sub">g</span></div>
+            <div class="kpi"><span>Fat</span><b id="n-fat">—</b><span class="sub">g</span></div>
+          </div>
+          <div class="kpi" style="margin-top:8px">
+            <span>Fiber Target</span>
+            <b id="n-fiber">—</b>
+            <span class="sub">g / day</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Timing Guidance</h2>
+          <div class="hr"></div>
+          <ul id="timing" class="list"></ul>
+        </div>
+        <div class="card">
+          <h2>Sample Meal Ideas</h2>
+          <div class="hr"></div>
+          <ul id="meals" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECOVERY -->
+    <section id="recovery" class="panel hide">
+      <div class="grid g3">
+        <div class="card">
+          <h2>Hydration & Sleep</h2>
+          <div class="hr"></div>
+          <div class="grid g2">
+            <div class="kpi"><span>Water</span><b id="r-water">—</b><span class="sub">L / day</span></div>
+            <div class="kpi"><span>Sodium</span><b id="sodium">—</b><span class="sub">mg / day</span></div>
+          </div>
+          <div class="kpi" style="margin-top:8px">
+            <span>Sleep Target</span>
+            <b id="r-sleep">—</b>
+            <span class="sub">hours</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Cold Exposure</h2>
+          <div class="hr"></div>
+          <ul id="cold" class="list"></ul>
+          <div class="sub" style="margin-top:6px;font-size:11px">
+            Avoid cold plunge immediately after heavy strength work (blunts hypertrophy). Best on off-days or after Zone 2/endurance.
+          </div>
+        </div>
+        <div class="card">
+          <h2>Breathing Protocols</h2>
+          <div class="hr"></div>
+          <ul class="list">
+            <li><b>Physiological Sigh</b> ×3 for fastest downshift (double nose inhale, long mouth exhale).</li>
+            <li><b>Box Breathing</b> 4–4–4–4 for 2–5 minutes to stabilize under stress.</li>
+            <li><b>4–7–8</b> ×4 cycles before bed for sedation of the nervous system.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAITH -->
+    <section id="faith" class="panel hide">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Verse of the Day</h2>
+          <div class="hr"></div>
+          <blockquote id="verse" style="margin:0"></blockquote>
+        </div>
+        <div class="card">
+          <h2>Daily Prayer</h2>
+          <div class="hr"></div>
+          <textarea id="prayer" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="panel hide">
+      <div class="grid g2">
+        <div class="card">
+          <h2>Your Profile</h2>
+          <div class="hr"></div>
+          <div class="grid g2">
+            <div>
+              <label>Name</label>
+              <input id="name" placeholder="Optional">
+            </div>
+            <div>
+              <label>Gender</label>
+              <select id="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid g3" style="margin-top:8px">
+            <div>
+              <label>Age</label>
+              <input id="age" type="number" min="12" max="100" value="30">
+            </div>
+            <div>
+              <label>Units</label>
+              <select id="unit">
+                <option value="imperial">Imperial</option>
+                <option value="metric">Metric</option>
+              </select>
+            </div>
+            <div>
+              <label>Activity</label>
+              <select id="activity">
+                <option value="sedentary">Sedentary</option>
+                <option value="light">Light (1–3 d/wk)</option>
+                <option value="moderate" selected>Moderate (3–5 d/wk)</option>
+                <option value="active">Active (6–7 d/wk)</option>
+                <option value="athlete">Athlete / 2-a-days</option>
+              </select>
+            </div>
+          </div>
+          <div id="imp" class="grid g4" style="margin-top:8px">
+            <div><label>Height (ft)</label><input id="h-ft" type="number" value="5"></div>
+            <div><label>Height (in)</label><input id="h-in" type="number" value="10"></div>
+            <div><label>Weight (lb)</label><input id="w-lb" type="number" value="190"></div>
+            <div><label>Goal (lb)</label><input id="gw-lb" type="number" value="180"></div>
+          </div>
+          <div id="met" class="grid g3" style="margin-top:8px;display:none">
+            <div><label>Height (cm)</label><input id="h-cm" type="number" value="178"></div>
+            <div><label>Weight (kg)</label><input id="w-kg" type="number" value="86"></div>
+            <div><label>Goal (kg)</label><input id="gw-kg" type="number" value="82"></div>
+          </div>
+          <div class="grid g2" style="margin-top:8px">
+            <div class="grid g2">
+              <div>
+                <label>Resting HR (bpm)</label>
+                <input id="hr-rest-p" type="number" value="60">
+              </div>
+              <div>
+                <label>HRmax override</label>
+                <input id="hr-max-p" type="number" placeholder="auto">
+              </div>
+            </div>
+            <div id="cycle-wrap" style="display:none">
+              <label>Menstrual Phase (if female)</label>
+              <select id="cycle">
+                <option value="menstruation">Menstruation</option>
+                <option value="follicular" selected>Follicular</option>
+                <option value="ovulation">Ovulation</option>
+                <option value="luteal">Luteal</option>
+              </select>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="grid g4 sub mono">
+            <div>BMR: <span id="bmr">—</span></div>
+            <div>TDEE: <span id="tdee">—</span></div>
+            <div>Target kcal: <span id="tgt">—</span></div>
+            <div>Mode: <span id="mode2">—</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Notes</h2>
+          <div class="hr"></div>
+          <div class="sub" style="font-size:12px">
+            This tool is educational only. It translates research from cardiology, pulmonology, VO₂ max,
+            female physiology, sleep science, sports psychology, nutrition, hydration, recovery, relationships,
+            and spiritual disciplines into one daily standard. It is not medical advice or therapy.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="sub" style="margin-top:20px;font-size:11px">
+      © The Tungsten Standard • Stored locally in your browser • No tracking, no accounts.
+    </div>
+  </div>
+
+  <script>
+    // ---------- UTIL ----------
+    const $  = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const clamp = (v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+    const round = (v,p=0)=>Math.round(v*10**p)/10**p;
+    const cmFromIn=(ft,inch)=>(Number(ft)*12+Number(inch))*2.54;
+    const kgFromLb=lb=>Number(lb)*0.45359237;
+    const todayStr = ()=>new Date().toISOString().slice(0,10);
+    const doy=()=>Math.floor((new Date()-new Date(new Date().getFullYear(),0,0))/86400000);
+    const getLS=(k,def)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch{return def}};
+    const setLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+    // ---------- 21 QUESTIONS ----------
+    const QUESTIONS = [
+      {k:"sleep",l:"Sleep Quality (Walker, Breus): How would you rate your sleep quality?"},
+      {k:"nutrition",l:"Nutrition (Hyman, Jenkins, Top 20): How well are you fueling your body with whole foods (high-quality proteins, healthy fats, and complex carbs) to manage your energy and mood?"},
+      {k:"hydration",l:"Hydration (Hydration Research): How consistent have you been with your hydration and electrolyte balance?"},
+      {k:"bodyRel",l:"Physical Self-Relationship (Male/Female Body, Itsines, Johnson): How would you rate your relationship with your body, honoring its unique physiology and strength?"},
+      {k:"breath",l:"Stress Management (Wim Hof, SEALs, Breathing): When you feel stressed, how effective are you at using your breath (e.g., Box Breathing, Physiological Sigh) to calm your nervous system?"},
+      {k:"chatter",l:"\"Chatter\" Control (Kross): How well are you managing your negative inner critic and \"chatter\"?"},
+      {k:"compassion",l:"Self-Compassion (Turow): How often are you proactively speaking to yourself with kindness and compassion, as you would a friend?"},
+      {k:"resilience",l:"Emotional Resilience (Davidson, Moffitt): How would you rate your overall emotional well-being and your ability to bounce back from a negative mood or event?"},
+      {k:"focus",l:"Mental Focus (Nideffer, Joyner): How would you rate your ability to maintain focus and perform at your peak, whether at work, in fitness (VO2 max), or in life?"},
+      {k:"grit",l:"Resilience Building (Wim Hof, Cavaliere): How would you rate your commitment to building proactive resilience through intentional challenges (e.g., cold plunges, tough workouts)?"},
+      {k:"rhythm",l:"Internal Rhythm (Clancy, Breus): How in-tune are you with your body's natural rhythms (e.g., circadian, hormonal/menstrual) and how they affect your daily mood and energy?"},
+      {k:"spiritual",l:"Spiritual Connection (Knechtle, Giovannetti, NKJV): How connected do you feel to your sense of purpose, faith, or spiritual well-being?"},
+      {k:"turnToward",l:"\"Turning Toward\" (Gottman): How well are you \"turning toward\" your partner's small, everyday bids for connection?"},
+      {k:"conflict",l:"Conflict Management (Gottman): In disagreements, how well are you avoiding the \"Four Horsemen\" (Criticism, Contempt, Defensiveness, Stonewalling)?"},
+      {k:"trust",l:"Trust & Loyalty (Waldinger, Gottman): How would you rate the level of trust and loyalty in your relationship?"},
+      {k:"overthink",l:"Overthinking (Kross, Perel): How well are you controlling overthinking and rumination about your relationship?"},
+      {k:"intimacy",l:"Intimacy & Desire (Perel): How would you rate the level of intimacy, desire, and \"spark\" in your relationship?"},
+      {k:"selfExpand",l:"Self-Expansion (Lewandowski): Does your partner make you a better person, and do you make them a better person?"},
+      {k:"connection",l:"Connection Quality (Waldinger): How would you rate the overall quality and security of your most important relationship?"},
+      {k:"internalHealth",l:"Internal Health (Braunwald, Morris, Jenkins): Based on your lifestyle (diet, sleep, stress), how well do you feel you are truly taking care of your internal health (heart, lungs, gut)?"},
+      {k:"allIn",l:"The \"All-In\" Check (All Topics): All things considered, how would you rate your \"all-in\" commitment to your mental, physical, and relational health this week?"}
+    ];
+
+    // ---------- STATE ----------
+    const STATE = getLS("TUNGSTEN_STATE", {
+      name:"", gender:"male", age:30, unit:"imperial",
+      hft:5, hin:10, hcm:178, wlb:190, gwlb:180, wkg:86, gwkg:82,
+      activity:"moderate", cycle:"follicular",
+      hrRest:60, hrMaxO:0, cooper:0,
+      answers:Object.fromEntries(QUESTIONS.map(q=>[q.k,3])),
+      vo2Series:[]
+    });
+
+    // ---------- PHYSIOLOGY HELPERS ----------
+    const ACT = {sedentary:1.2,light:1.375,moderate:1.55,active:1.725,athlete:1.9};
+    const hrMaxAuto = age => Math.round(208-0.7*age);
+    const vo2Uth = (max,rest)=>(max&&rest)? round(15.3*(max/rest),1):0;
+    const vo2Cooper = m => m? round((m-504.9)/44.73,1):0;
+    const zones = (rest,max)=>[
+      {n:"Z1 Recovery",lo:.5,hi:.6},
+      {n:"Z2 Aerobic",lo:.6,hi:.7},
+      {n:"Z3 Tempo",lo:.7,hi:.8},
+      {n:"Z4 Threshold",lo:.8,hi:.9},
+      {n:"Z5 VO₂ / Speed",lo:.9,hi:1}
+    ].map(z=>({name:z.n,hr:`${Math.round(rest+z.lo*(max-rest))}-${Math.round(rest+z.hi*(max-rest))} bpm`}));
+
+    function cycleAdjust(phase){
+      switch(phase){
+        case "menstruation": return {kc:+100, water:+300, sleep:+0.5, bias:"Deload / skill / Zone 2", micros:["Iron + Vit C","Omega-3","Magnesium"]};
+        case "follicular":  return {kc:0, water:0, sleep:0, bias:"Push strength & HIIT", micros:["Creatine 3–5 g","Extra carbs around training"]};
+        case "ovulation":   return {kc:0, water:+150, sleep:0, bias:"Peak power; protect joints", micros:["Collagen + Vit C","Electrolytes"]};
+        case "luteal":      return {kc:+150, water:+400, sleep:+0.5, bias:"Zone 2 / tempo; manage heat", micros:["Magnesium","B6","Electrolytes"]};
+        default:            return {kc:0, water:0, sleep:0, bias:"Balanced", micros:[]};
+      }
+    }
+    function bmrMSJ({gender,age,hcm,wkg}){
+      const sexTerm = gender==="female" ? -161 : 5;
+      return 10*wkg + 6.25*hcm - 5*age + sexTerm;
+    }
+    function targetCals({tdee,wkg,gwkg}){
+      const diff=gwkg-wkg;
+      if(Math.abs(diff)<2) return tdee;
+      return diff<0 ? Math.round(tdee*0.82) : Math.round(tdee*1.10);
+    }
+    function macrosFromKcal({kcal,wkg,proteinPerKg=1.8,fatFrac=.28}){
+      const P = Math.round(wkg*proteinPerKg);
+      const F = Math.round((kcal*fatFrac)/9);
+      const C = Math.max(0,Math.round((kcal - P*4 - F*9)/4));
+      return {P,F,C};
+    }
+    function cardioTier(score){
+      if(score<=45) return "Rebuild";
+      if(score<=80) return "Build";
+      return "Perform";
+    }
+    function cardioPlan(age,score){
+      const t = cardioTier(score);
+      const Z2 = t==="Rebuild" ? 30 : t==="Build" ? 40 : 50;
+      let H = t==="Rebuild" ? 4 : t==="Build" ? 6 : 8;
+      if(age>=50) H=Math.max(3,H-1);
+      return {tier:t, Z2, intervals:H};
+    }
+
+    // ---------- FAITH ----------
+    const VERSES = {
+      strength:[
+        {r:"Isaiah 40:31",t:"Those who wait on the Lord shall renew their strength; they shall mount up with wings like eagles."},
+        {r:"Philippians 4:13",t:"I can do all things through Christ who strengthens me."},
+        {r:"Joshua 1:9",t:"Be strong and of good courage; do not be afraid, for the Lord your God is with you."},
+        {r:"Psalm 18:32",t:"It is God who arms me with strength and makes my way perfect."}
+      ],
+      peace:[
+        {r:"John 14:27",t:"Peace I leave with you; My peace I give to you."},
+        {r:"Psalm 46:10",t:"Be still, and know that I am God."},
+        {r:"Philippians 4:6-7",t:"Be anxious for nothing... and the peace of God will guard your hearts and minds."},
+        {r:"1 Peter 5:7",t:"Casting all your care upon Him, for He cares for you."}
+      ],
+      wisdom:[
+        {r:"James 1:5",t:"If any of you lacks wisdom, let him ask of God."},
+        {r:"Proverbs 3:5-6",t:"Trust in the Lord with all your heart... and He shall direct your paths."},
+        {r:"Proverbs 4:7",t:"Wisdom is the principal thing; therefore get wisdom."},
+        {r:"Psalm 119:105",t:"Your word is a lamp to my feet and a light to my path."}
+      ],
+      grace:[
+        {r:"Ephesians 2:8-9",t:"By grace you have been saved through faith; it is the gift of God."},
+        {r:"Romans 5:8",t:"God demonstrates His own love toward us, in that while we were still sinners, Christ died for us."},
+        {r:"1 John 4:19",t:"We love Him because He first loved us."},
+        {r:"Colossians 3:13",t:"Forgive one another, even as Christ forgave you, so you also must do."}
+      ]
+    };
+    const PRAYERS = {
+      restore:[
+        n=>`Lord, restore ${n||"me"} today—steady breath, quiet mind, faithful steps. Amen.`,
+        n=>`Father, meet ${n||"me"} in fatigue with new mercy and calm focus. Amen.`,
+        n=>`God, help ${n||"me"} rest well and choose one small, healing habit. Amen.`
+      ],
+      focus:[
+        n=>`Lord, order ${n||"my"} day. Give clarity for hard work and grace for people. Amen.`,
+        n=>`God, align ${n||"my"} actions with purpose—focused, steady, kind. Amen.`,
+        n=>`Father, help ${n||"me"} do the next right thing with excellence. Amen.`
+      ],
+      gratitude:[
+        n=>`Thank You for breath, body, and purpose. Use ${n||"me"} to serve someone well today. Amen.`,
+        n=>`I’m grateful for progress. Keep ${n||"me"} humble and hopeful. Amen.`,
+        n=>`Lord, thank You for strength and community; make ${n||"me"} generous today. Amen.`
+      ]
+    };
+    const hash = s=>{let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}return h;};
+    const pick = (arr,seed)=>arr[Math.abs(hash(seed))%arr.length];
+    function weakestTheme(ans){
+      const entries = Object.entries(ans).sort((a,b)=>a[1]-b[1]);
+      const wk = entries[0]?.[0] || "strength";
+      if(["sleep","breath","resilience","internalHealth"].includes(wk)) return "peace";
+      if(["focus","allIn","overthink","chatter"].includes(wk)) return "wisdom";
+      if(["connection","turnToward","intimacy","trust"].includes(wk)) return "grace";
+      return "strength";
+    }
+
+    // ---------- GAUGE + TREND ----------
+    function renderGauge(value=0,target=45){
+      const el=$("#vo2-gauge");
+      el.innerHTML="";
+      const min=0,max=80,R=70,stroke=10;
+      const C=2*Math.PI*R;
+      const pct=Math.max(0,Math.min(1,(value-min)/(max-min)));
+      const dash=C*pct;
+      const tPct=Math.max(0,Math.min(1,(target-min)/(max-min)));
+      const tDash=C*tPct;
+      el.innerHTML = `
+        <svg viewBox="0 0 170 170">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0%" stop-color="#21d3ff"/>
+              <stop offset="100%" stop-color="#9b7cff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="85" cy="85" r="${R}" fill="none" stroke="#020617" stroke-width="${stroke}" />
+          <circle cx="85" cy="85" r="${R}" fill="none" stroke="url(#g1)" stroke-linecap="round"
+                  stroke-width="${stroke}" transform="rotate(-90 85 85)"
+                  stroke-dasharray="${dash} ${C}" />
+          <circle cx="85" cy="85" r="${R}" fill="none" stroke="#9fb0d0" stroke-width="2"
+                  transform="rotate(-90 85 85)" stroke-dasharray="${tDash} ${C}" />
+          <text x="85" y="80" text-anchor="middle" fill="#e5e7ff" font-size="22" font-weight="800">
+            ${value || "—"}
+          </text>
+          <text x="85" y="100" text-anchor="middle" fill="#9fb0d0" font-size="10">
+            ml·kg⁻¹·min⁻¹
+          </text>
+          <text x="85" y="122" text-anchor="middle" fill="#9fb0d0" font-size="10">
+            Target: ${target}
+          </text>
+        </svg>`;
+    }
+
+    function renderTrend(){
+      const c=$("#trend");
+      const ctx=c.getContext("2d");
+      const data=(STATE.vo2Series||[]).slice(-30);
+      ctx.clearRect(0,0,c.width,c.height);
+      if(!data.length){
+        ctx.fillStyle="#9fb0d0";
+        ctx.font="12px system-ui";
+        ctx.fillText("No VO₂ data yet",10,20);
+        return;
+      }
+      const pad=10,w=c.width-2*pad,h=c.height-2*pad;
+      const ys=data.map(d=>d.v);
+      const yMin=Math.min(...ys,35), yMax=Math.max(...ys,80);
+      // reference at 40
+      ctx.strokeStyle="rgba(148,163,255,.4)";
+      ctx.lineWidth=1;
+      let refY = pad+h*(1-(40-yMin)/(yMax-yMin));
+      ctx.beginPath();
+      ctx.moveTo(pad,refY);ctx.lineTo(pad+w,refY);ctx.stroke();
+      // line
+      ctx.strokeStyle="#21d3ff";
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      data.forEach((d,i)=>{
+        const x=pad+w*(i/(data.length-1 || 1));
+        const y=pad+h*(1-(d.v-yMin)/(yMax-yMin));
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+    }
+
+    // ---------- BUILD QUESTIONS ----------
+    function buildQuestionsUI(){
+      const container=$("#q-container");
+      container.innerHTML="";
+      QUESTIONS.forEach(q=>{
+        const wrap=document.createElement("div");
+        wrap.className="qcard";
+        wrap.innerHTML=`
+          <div class="qlabel">${q.l}</div>
+          <div class="qrow">
+            <input type="range" min="1" max="5" value="${STATE.answers[q.k]}" data-k="${q.k}">
+            <span class="badge">${STATE.answers[q.k]}</span>
+          </div>`;
+        container.appendChild(wrap);
+      });
+      container.querySelectorAll("input[type=range]").forEach(r=>{
+        r.addEventListener("input",e=>{
+          const k=e.target.dataset.k;
+          STATE.answers[k]=Number(e.target.value);
+          e.target.nextElementSibling.textContent=STATE.answers[k];
+          saveState();
+          computeAll();
+        });
+      });
+    }
+
+    // ---------- CORE COMPUTE ----------
+    function computeAll(){
+      // body metrics
+      const hcm = STATE.unit==="imperial" ? cmFromIn(STATE.hft,STATE.hin) : Number(STATE.hcm);
+      const wkg = STATE.unit==="imperial" ? kgFromLb(STATE.wlb) : Number(STATE.wkg);
+      const gwkg= STATE.unit==="imperial" ? kgFromLb(STATE.gwlb) : Number(STATE.gwkg);
+      const bmr = Math.round(bmrMSJ({gender:STATE.gender,age:Number(STATE.age),hcm,wkg}));
+      const tdee = Math.round(bmr*(ACT[STATE.activity] || 1.55));
+
+      const fAdj = STATE.gender==="female" ? cycleAdjust(STATE.cycle) : {kc:0,water:0,sleep:0,bias:"Balanced",micros:[]};
+      const baseTarget = targetCals({tdee,wkg,gwkg});
+      const kcal = clamp(baseTarget + (fAdj.kc||0),1200,5000);
+      const macro = macrosFromKcal({kcal,wkg});
+      const mode = kcal < tdee*0.95 ? "Cutting" : kcal > tdee*1.05 ? "Bulking" : "Maintenance";
+
+      // score aggregates
+      const A = STATE.answers;
+      const total = QUESTIONS.reduce((s,q)=>s+Number(A[q.k]||0),0);
+      const phy = round((A.sleep+A.nutrition+A.hydration+A.bodyRel)/4,1);
+      const men = round((A.breath+A.chatter+A.compassion+A.resilience+A.focus+A.grit+A.rhythm+A.spiritual)/8,1);
+      const rel = round((A.turnToward+A.conflict+A.trust+A.overthink+A.intimacy+A.selfExpand+A.connection)/7,1);
+
+      // cardio / VO2
+      const HRmax = STATE.hrMaxO>0 ? STATE.hrMaxO : hrMaxAuto(Number(STATE.age));
+      const uth = vo2Uth(HRmax, Number(STATE.hrRest||60));
+      const coop = vo2Cooper(Number(STATE.cooper||0));
+      const vVal = coop || uth || 0;
+      const z = zones(Number(STATE.hrRest||60),HRmax);
+      const plan = cardioPlan(Number(STATE.age),total);
+
+      // hydration & sleep
+      const extraMin = Math.max(0,plan.Z2-30);
+      const waterMl = Math.round(wkg*35 + extraMin*8) + (fAdj.water||0);
+      const liters = round(waterMl/1000,1);
+      const sodium = Math.min(4000,Math.max(1500,1800 + Math.max(0,plan.Z2-60)*3));
+      const sleepTarget = clamp(
+        round(7.5 + (A.sleep<=2 ? 0.5:0) + (A.breath<=2 ? 0.5:0) + (fAdj.sleep||0),1),
+        7,9.5
+      );
+
+      // fiber target
+      const fiberTarget = Math.round((kcal/1000)*14);
+
+      // faith: pick theme and prayer
+      const theme = weakestTheme(A);
+      const verse = pick(VERSES[theme], `${todayStr()}-${theme}-${doy()%60}`);
+      const weakestKey = Object.entries(A).sort((a,b)=>a[1]-b[1])[0][0];
+      const bucket = ["sleep","breath","resilience","internalHealth"].includes(weakestKey)
+        ? "restore"
+        : (["focus","allIn","grit"].includes(weakestKey) ? "focus" : "gratitude");
+      const prayer = pick(PRAYERS[bucket],`${todayStr()}-${bucket}-${doy()%60}`)(STATE.name);
+
+      // VO2 trend store
+      if((uth||coop) && !(STATE.vo2Series||[]).some(d=>d.d===todayStr())){
+        STATE.vo2Series.push({d:todayStr(),v:coop||uth});
+        saveState();
+      }
+
+      // ---------- WRITE UI ----------
+      // profile summary
+      $("#bmr").textContent = bmr;
+      $("#tdee").textContent = tdee;
+      $("#tgt").textContent = kcal;
+      $("#mode").textContent = mode;
+      $("#mode2").textContent = mode;
+
+      // macros
+      $("#k-pro").textContent = macro.P;
+      $("#k-carb").textContent = macro.C;
+      $("#k-fat").textContent = macro.F;
+      $("#n-pro").textContent = macro.P;
+      $("#n-carb").textContent = macro.C;
+      $("#n-fat").textContent = macro.F;
+      $("#kcal").textContent = kcal;
+      $("#n-fiber").textContent = fiberTarget;
+      $("#female-bias").textContent = STATE.gender==="female"
+        ? `Phase: ${STATE.cycle} • Bias: ${fAdj.bias} • Micros: ${fAdj.micros.join(", ")}`
+        : "";
+
+      // hydration / sleep
+      $("#water").textContent  = liters;
+      $("#r-water").textContent= liters;
+      $("#sodium").textContent = sodium;
+      $("#sleepH").textContent = sleepTarget;
+      $("#r-sleep").textContent= sleepTarget;
+
+      // momentum cards
+      $("#k-phy").textContent = phy;
+      $("#k-men").textContent = men;
+      $("#k-rel").textContent = rel;
+      $("#c-phy").textContent = phy;
+      $("#c-men").textContent = men;
+      $("#c-rel").textContent = rel;
+      $("#total-score").textContent = total;
+
+      // cardio
+      $("#vo2-uth").textContent    = uth || "—";
+      $("#vo2-cooper").textContent = coop || "—";
+      $("#cardio-tier").textContent= plan.tier;
+      $("#cardio-z2").textContent  = plan.Z2;
+      $("#cardio-int").textContent = plan.intervals + " sets";
+      $("#zones").innerHTML = z.map(x=>`<li>${x.name}: <span class="mono">${x.hr}</span></li>`).join("");
+
+      // gauge / trend
+      renderGauge(vVal, Math.max(40, Math.round(vVal*1.05)||45));
+      renderTrend();
+
+      // nutrition timing
+      const pPerMeal = Math.max(20,Math.round(macro.P/3));
+      const carbsPre = Math.round(macro.C*0.25*(STATE.gender==="female" && STATE.cycle==="follicular" ? 1.1:1));
+      const carbsPost= carbsPre;
+      $("#timing").innerHTML = `
+        <li>Pre-training (~60–90 min): ~${carbsPre} g carbs + 20–30 g protein.</li>
+        <li>Post-training (within 2 hours): ~${carbsPost} g carbs + 20–40 g protein.</li>
+        <li>Evening: slow protein (Greek yogurt / cottage cheese) if hungry.</li>
+        <li>Evenly distribute protein (≥${pPerMeal} g/meal) for better muscle protein synthesis.</li>
+      `;
+
+      // sample meals
+      const meals = {
+        Cutting:[
+          "Greek yogurt + berries + oats.",
+          "Chicken breast + quinoa + big green salad + olive oil.",
+          "Tofu/tempeh stir-fry with vegetables + cauliflower rice."
+        ],
+        Maintenance:[
+          "Salmon + brown rice + roasted vegetables.",
+          "Turkey chili with beans + avocado.",
+          "Sushi bowl: fish, rice, avocado, cucumber, edamame."
+        ],
+        Bulking:[
+          "Eggs + oats + banana + nut butter.",
+          "Steak or lentils + sweet potato + salad + olive oil.",
+          "Lentil or chickpea curry with rice + extra olive oil."
+        ]
+      };
+      $("#meals").innerHTML = (meals[mode]||meals.Maintenance).map(m=>`<li>${m}</li>`).join("");
+
+      // micro-goals
+      const micro=[];
+      if(A.sleep<=2) micro.push(`Protect a ${sleepTarget} h sleep window tonight (no screens last 30 minutes).`);
+      if(A.breath<=2) micro.push("Do 3× Physiological Sighs before a stressful task today.");
+      if(A.hydration<=2) micro.push(`Hit ${liters} L water + ~${sodium} mg sodium today (spread across the day).`);
+      if(A.nutrition<=2) micro.push(`Hit ≥${pPerMeal} g protein at each main meal today.`);
+      if(A.focus<=2) micro.push("Single-task for 25 minutes (timer on). Phone in another room.");
+      if(A.turnToward<=2) micro.push("Turn toward one small bid from your partner (eye contact + a real question).");
+      if(A.allIn<=3) micro.push("Write one sentence explaining why you’re all-in on your health this week.");
+      micro.push(`Cardio: Zone 2 ${plan.Z2} min OR ${plan.intervals}× (1′ hard / 1′ easy) after warm-up.`);
+      $("#micro").innerHTML = micro.map(m=>`<li>${m}</li>`).join("");
+
+      // interpretation
+      const interp=[];
+      if(total<50) interp.push("Overall load is heavy. Focus on sleep, simple meals, hydration, and one supportive conversation.");
+      else if(total<80) interp.push("You’re in the build zone. Tighten up routines, but protect recovery days.");
+      else interp.push("You’re performing at a high standard. Maintain rituals and avoid complacency.");
+
+      if(phy<3) interp.push("Physical foundation needs attention: prioritize sleep, hydration, and protein first.");
+      if(men<3) interp.push("Mental/emotional resilience is lagging: add daily breathing + short reflection.");
+      if(rel<3) interp.push("Relational health is strained: aim for at least one positive bid + response today.");
+
+      $("#interpret").innerHTML = interp.map(t=>`<li>${t}</li>`).join("");
+
+      // cold exposure
+      const cold = plan.tier==="Rebuild"
+        ? ["Cool showers 30–60 sec, 2–3×/week, post easy cardio."]
+        : plan.tier==="Build"
+        ? ["48–57°F (9–14°C) for 2–4 min, 3×/week, away from heavy lifting sessions."]
+        : ["45–55°F (7–13°C) for 3–5 min, 3–4×/week, preferably after Zone 2 or skills work."];
+      $("#cold").innerHTML = cold.map(c=>`<li>${c}</li>`).join("");
+
+      // faith
+      $("#verse").innerHTML = `
+        <p style="margin:0 0 6px;font-style:italic">“${verse.t}”</p>
+        <div class="right sub">— ${verse.r} (NKJV)</div>`;
+      $("#prayer").value = prayer;
+    }
+
+    // ---------- PROFILE SYNC ----------
+    function syncProfileToUI(){
+      $("#name").value   = STATE.name;
+      $("#gender").value = STATE.gender;
+      $("#age").value    = STATE.age;
+      $("#unit").value   = STATE.unit;
+      $("#activity").value = STATE.activity;
+      $("#h-ft").value   = STATE.hft;
+      $("#h-in").value   = STATE.hin;
+      $("#w-lb").value   = STATE.wlb;
+      $("#gw-lb").value  = STATE.gwlb;
+      $("#h-cm").value   = STATE.hcm;
+      $("#w-kg").value   = STATE.wkg;
+      $("#gw-kg").value  = STATE.gwkg;
+      $("#hr-rest").value   = STATE.hrRest;
+      $("#hr-rest-p").value = STATE.hrRest;
+      $("#hr-max-override").value = STATE.hrMaxO || "";
+      $("#hr-max-p").value        = STATE.hrMaxO || "";
+      $("#cooper-m").value   = STATE.cooper || "";
+      $("#gender").dispatchEvent(new Event("change"));
+      $("#unit").dispatchEvent(new Event("change"));
+    }
+
+    // ---------- EVENTS ----------
+    function saveState(){ setLS("TUNGSTEN_STATE",STATE); }
+
+    $$("#gender,#unit,#activity,#cycle").forEach(el=>{
+      el.addEventListener("change",e=>{
+        const id=e.target.id,val=e.target.value;
+        if(id==="gender"){
+          STATE.gender=val;
+          $("#cycle-wrap").style.display = val==="female" ? "block" : "none";
+        }
+        if(id==="unit"){
+          STATE.unit=val;
+          const imp=$("#imp"), met=$("#met");
+          if(val==="imperial"){imp.style.display="grid";met.style.display="none";}
+          else {imp.style.display="none";met.style.display="grid";}
+        }
+        if(id==="activity") STATE.activity=val;
+        if(id==="cycle") STATE.cycle=val;
+        saveState();
+        computeAll();
+      });
+    });
+
+    $$("#name,#age,#h-ft,#h-in,#w-lb,#gw-lb,#h-cm,#w-kg,#gw-kg,#hr-rest,#hr-rest-p,#hr-max-override,#hr-max-p,#cooper-m")
+      .forEach(el=>{
+        el.addEventListener("input",e=>{
+          const id=e.target.id,val=e.target.value;
+          if(id==="name") STATE.name = val;
+          if(id==="age") STATE.age = Number(val||0);
+          if(id==="h-ft") STATE.hft = Number(val||0);
+          if(id==="h-in") STATE.hin = Number(val||0);
+          if(id==="w-lb") STATE.wlb = Number(val||0);
+          if(id==="gw-lb") STATE.gwlb = Number(val||0);
+          if(id==="h-cm") STATE.hcm = Number(val||0);
+          if(id==="w-kg") STATE.wkg = Number(val||0);
+          if(id==="gw-kg") STATE.gwkg = Number(val||0);
+          if(id==="hr-rest" || id==="hr-rest-p"){
+            STATE.hrRest = Number(val||0);
+            $("#hr-rest").value   = STATE.hrRest;
+            $("#hr-rest-p").value = STATE.hrRest;
+          }
+          if(id==="hr-max-override" || id==="hr-max-p"){
+            STATE.hrMaxO = Number(val||0);
+            $("#hr-max-override").value = val;
+            $("#hr-max-p").value        = val;
+          }
+          if(id==="cooper-m") STATE.cooper = Number(val||0);
+          saveState();
+          computeAll();
+        });
+      });
+
+    // tabs
+    $$(".tab").forEach(tab=>{
+      tab.addEventListener("click",()=>{
+        $$(".tab").forEach(t=>t.classList.remove("active"));
+        tab.classList.add("active");
+        const target=tab.dataset.tab;
+        $$(".panel").forEach(p=>p.classList.add("hide"));
+        $("#"+target).classList.remove("hide");
+      });
+    });
+
+    // ---------- INIT ----------
+    function init(){
+      buildQuestionsUI();
+      syncProfileToUI();
+      computeAll();
+    }
+    init();
+  </script>
+</body>
+</html>
